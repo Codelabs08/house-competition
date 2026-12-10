@@ -1,18 +1,22 @@
 {
-  "label": "19 Nov 2026",
+  "event": "End of Term",
+  "hats": true,
+  "label": "10 Dec 2026",
   "points": {
-    "wolves": 3576,
-    "gazelles": 3464,
-    "falcons": 3879,
-    "scorpions": 3669
+    "wolves": 5228,
+    "gazelles": 5018,
+    "falcons": 5592,
+    "scorpions": 5303
   },
   "prev": {
-    "label": "12 Nov 2026",
+    "label": "19 Nov 2026",
+    "title": "Where we left off",
+    "gainLabel": "since 19 Nov",
     "points": {
-      "wolves": 2474,
-      "gazelles": 2512,
-      "falcons": 2637,
-      "scorpions": 2697
+      "wolves": 3576,
+      "gazelles": 3464,
+      "falcons": 3879,
+      "scorpions": 3669
     }
   }
 }
