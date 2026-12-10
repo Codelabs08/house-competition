@@ -14,7 +14,9 @@ html,body{height:100%;background:var(--bg1);color:var(--ink);font-family:"Segoe 
 body{background:radial-gradient(1100px 650px at 50% -12%,#2c6a9c 0%,#14395e 38%,var(--bg2) 62%,var(--bg1) 100%)}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(700px 260px at 15% 8%,rgba(120,230,255,.16),transparent 70%),radial-gradient(800px 300px at 85% 4%,rgba(150,200,255,.14),transparent 70%)}
 #gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-body.a3d #board .badge,body.a3d #winnerBlock .badge{visibility:hidden}
+body.a3d #board .bar .badge,body.a3d #winnerBlock .badge{visibility:hidden}
+body.final #race::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 160px 30px rgba(255,210,74,.28);animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.25}to{opacity:1}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #drift{position:fixed;left:0;right:0;bottom:0;height:11vh;pointer-events:none;z-index:0;opacity:.55}
 #drift svg{width:100%;height:100%;display:block}
@@ -60,6 +62,9 @@ body.hats .srow .badge::after,body.hats #recap .badge::after{width:80%}
 #board{position:relative;width:100%;max-width:1500px;flex:1;min-height:calc(var(--rowH)*4)}
 .row{position:absolute;left:0;right:0;top:0;height:var(--rowH);display:flex;align-items:center;gap:1.2vw;
   transform:translateY(calc(var(--rank,0)*var(--rowH)));transition:transform .5s cubic-bezier(.3,1.2,.4,1)}
+.lgslot{flex:none;width:calc(var(--rowH)*.66);display:grid;place-items:center}
+.lgslot .badge{--bs:calc(var(--rowH)*.64);border-width:3px}
+body.hats .lgslot .badge::after{display:none}
 .rank{width:clamp(28px,4vw,60px);text-align:center;font-weight:900;font-size:clamp(22px,3.6vw,52px);opacity:.9}
 .track{position:relative;flex:1;height:70%}
 .bar{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:14px;background:var(--c);border:3px solid var(--edge,transparent);
@@ -79,9 +84,10 @@ body.hats .srow .badge::after,body.hats #recap .badge::after{width:80%}
 #count.on{display:grid}
 #count.pop span{animation:pop .9s ease-out both}
 @keyframes pop{0%{transform:scale(2.2);opacity:0}25%{opacity:1}100%{transform:scale(.9);opacity:.2}}
-#finalflash{position:fixed;inset:0;display:none;place-items:center;font-size:clamp(50px,14vw,200px);font-weight:900;color:#fff;letter-spacing:6px;z-index:4;pointer-events:none;text-shadow:0 0 50px var(--gold)}
-#finalflash.on{display:grid;animation:fin 2.2s ease-out both}
-@keyframes fin{0%{transform:scale(.5);opacity:0}20%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:0}}
+#finalflash{position:fixed;inset:0;display:none;place-items:center;text-align:center;font-size:clamp(34px,8vw,120px);font-weight:900;color:#fff;letter-spacing:6px;z-index:4;pointer-events:none;text-shadow:0 0 50px var(--gold)}
+#finalflash.on{display:grid;animation:fin 3.2s ease-out both}
+#finalflash.on{background:rgba(3,10,22,.55)}
+@keyframes fin{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.02);opacity:1}85%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:0}}
 
 /* ---------- Finish ---------- */
 #finish{gap:1.6vh;text-align:center;background:radial-gradient(900px 600px at 50% 15%,var(--wglow,rgba(255,210,74,.35)),transparent 70%)}
@@ -113,6 +119,9 @@ body.hats .srow .badge::after,body.hats #recap .badge::after{width:80%}
 .coin .badge{--bs:var(--cs);position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .coin .badge:last-child{transform:rotateY(180deg)}
 @keyframes spin{0%,50%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+body.winSides .side{justify-content:center;width:auto}
+body.winSides .coin{--cs:clamp(120px,15vw,230px)}
+body.winSides .coin .badge{border-width:8px;box-shadow:0 0 60px var(--glow)}
 @media (max-width:800px){.side{display:none}.screen{padding:2vh 3vw}}
 </style>
 </head>
@@ -144,7 +153,7 @@ body.hats .srow .badge::after,body.hats #recap .badge::after{width:80%}
 </section>
 <div id="recap"></div>
 <div id="count"><span id="countNum">3</span></div>
-<div id="finalflash">FINAL!</div>
+<div id="finalflash">AND THE WINNER IS…</div>
 
 <!-- FINISH -->
 <section id="finish" class="screen">
@@ -167,7 +176,7 @@ const HOUSES = [
   {id:'falcons',  name:'Red Falcons',     short:'F', color:'#e1243c', edge:'#ff8a9a', text:'#fff',    glow:'rgba(255,60,80,.5)',    logo:'assets/falcons.jpeg'},
   {id:'scorpions',name:'Black Scorpions', short:'S', color:'#1d1d26', edge:'#b9b9cc', text:'#fff',    glow:'rgba(180,180,220,.35)', logo:'assets/scorpions.jpeg'}
 ];
-const DEFAULT_DATA = {event:'End of Term', hats:true, label:'10 Dec 2026', points:{wolves:5228,gazelles:5018,falcons:5592,scorpions:5303}, prev:{label:'19 Nov 2026', title:'Where we left off', gainLabel:'since 19 Nov', points:{wolves:3576,gazelles:3464,falcons:3879,scorpions:3669}}};
+const DEFAULT_DATA = {event:'End of Term', hats:true, label:'10 Dec 2026', points:{wolves:5228,gazelles:5018,falcons:5592,scorpions:5303}};
 const RACE_SECONDS = 30;   // length of the race
 let HOLD_FINAL_MS = 2600;
 
@@ -210,7 +219,16 @@ async function loadData(){
 }
 
 
+function buildWinSides(w){
+  document.body.classList.add('winSides');
+  ['#sideL','#sideR'].forEach((sel,si)=>{
+    const el=$(sel); el.innerHTML='';
+    const c=document.createElement('div'); c.className='coin'; c.style.setProperty('--d',(-si*3.5)+'s');
+    const b1=badge(w),b2=badge(w); [b1,b2].forEach(b=>b.style.setProperty('--glow',w.glow.replace(/[\d.]+\)$/,'.9)'))); c.appendChild(b1); c.appendChild(b2); el.appendChild(c);
+  });
+}
 function buildSides(){
+  document.body.classList.remove('winSides');
   ['#sideL','#sideR'].forEach((sel,si)=>{
     const el=$(sel); el.innerHTML='';
     const list=si?[...hs].reverse():hs;
@@ -251,7 +269,10 @@ function leadStats(cs){
       if(ns!==0){ if(sgn!==0&&ns!==sgn){sw++; if(i>N*.66)swLate++;} sgn=ns; }
     }
   }
-  return {ch,led:led.size,lastCh,sw,swLate};
+  // how tight is the top of the race in the closing stretch?
+  let tight=0,cnt=0;
+  for(let i=Math.floor(N*.75);i<=N;i+=5){ const v=cs.map(c=>c[i]).sort((a,b)=>b-a); tight+= (v[0]-v[1])/v[0]<.025?1:0; cnt++; }
+  return {ch,led:led.size,lastCh,sw,swLate,tight:tight/cnt};
 }
 let lastStats=null;
 function buildCurves(){
@@ -259,11 +280,12 @@ function buildCurves(){
   let best=null,bs=-1e9;
   for(let k=0;k<300;k++){
     const cs=genCurves(base+k*977), st=leadStats(cs);
-    const sc=st.sw*2+st.swLate*2+st.ch*5+st.led*6+(st.lastCh>N*.7?10:0)-Math.max(0,st.sw-70)*3;
+    const sc=st.sw*2+st.swLate*2+st.ch*5+st.led*6+(st.lastCh>N*.7?10:0)+(st.lastCh>N*.88?14:0)+st.tight*25-Math.max(0,st.sw-70)*3;
     if(sc>bs){bs=sc;best=cs;lastStats=st;}
   }
   curves=best;
 }
+const Q = p => p<.68 ? p*(.78/.68) : .78+.22*(1-Math.pow(1-(p-.68)/.32,1.7));   // race speed: steady, then a slow-motion crawl to the line
 const scoreAt = p => curves.map((c,k)=>{ if(p>=1) return hs[k].points; const x=p*N,i=Math.floor(x),f=x-i; return c[i]+(c[i+1]-c[i])*f; });
 
 /* =====================================================
@@ -400,8 +422,9 @@ function buildBoard(){
   hs.forEach((h,i)=>{
     const r=document.createElement('div'); r.className='row';
     r.style.setProperty('--c',h.color);r.style.setProperty('--edge',h.edge);r.style.setProperty('--t',h.text);r.style.setProperty('--glow',h.glow);
-    r.innerHTML='<div class="rank"></div><div class="track"><div class="bar"></div><b class="nm2">'+h.name+'</b></div><div class="pts">0</div>';
+    r.innerHTML='<div class="rank"></div><div class="lgslot"></div><div class="track"><div class="bar"></div><b class="nm2">'+h.name+'</b></div><div class="pts">0</div>';
     r.querySelector('.bar').appendChild(badge(h));
+    const lg=badge(h); lg.classList.add('lg'); r.querySelector('.lgslot').appendChild(lg);
     board.appendChild(r); rows.push({el:r,nm:r.querySelector('.nm2'),rank:r.querySelector('.rank'),bar:r.querySelector('.bar'),pts:r.querySelector('.pts')});
   });
 }
@@ -419,7 +442,11 @@ function paint(sc,p){
   const leader=order[0];
   if(lastLeader!==null && leader!==lastLeader && p<.97) say('🔥 '+hs[leader].name+' take the lead!');
   lastLeader=leader;
+  if(p<.05){finalSaid=false;closeSaid=false;document.body.classList.remove('final');}
+  if(p>.78&&!finalSaid){finalSaid=true;document.body.classList.add('final');say('🔥 FINAL STRETCH! 🔥');}
+  if(p>.86&&!closeSaid){const v=[...sc].sort((a,b)=>b-a); if((v[0]-v[1])/v[0]<.03){closeSaid=true;say('😱 NECK AND NECK! 😱');}}
 }
+let finalSaid=false,closeSaid=false;
 function say(msg){const t=$('#ticker');t.textContent=msg;t.classList.add('show');clearTimeout(tickerTO);tickerTO=setTimeout(()=>t.classList.remove('show'),2200);}
 
 function countdown(cb){
@@ -433,7 +460,7 @@ function countdown(cb){
 
 function startRace(){
   cancelAnimationFrame(raf); running=true; lastLeader=null;
-  Snd.init(); Snd.stop(); show('race'); buildBoard();
+  Snd.init(); Snd.stop(); show('race'); buildBoard(); buildSides();
   paint(scoreAt(0),0); $('#ticker').classList.remove('show');
   recap(()=>countdown(()=>{
     if(!running) return;
@@ -441,7 +468,7 @@ function startRace(){
     const loop=now=>{
       if(!running) return;
       const p=Math.min(1,(now-t0)/(RACE_SECONDS*1000));
-      paint(scoreAt(p),p);
+      paint(scoreAt(Q(p)),p);
       if(p<1) raf=requestAnimationFrame(loop); else finishRace();
     };
     raf=requestAnimationFrame(loop);
@@ -465,12 +492,12 @@ function recap(cb){
 }
 function finishRace(){
   running=false; Snd.stop(); Snd.crash();
-  HOLD_FINAL_MS = DATA.event?4200:2600;
-  $('#ticker').textContent=DATA.event?'🏆 '+DATA.event.toUpperCase()+' CHAMPIONS! 🏆':'🏁 FINAL STANDINGS!'; $('#ticker').classList.add('show');
+  HOLD_FINAL_MS = 3400;
+  $('#ticker').classList.remove('show'); document.body.classList.remove('final');
   const f=$('#finalflash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
   setTimeout(showFinish,HOLD_FINAL_MS);
 }
-function skip(){ if(!running) return; running=false; $('#recap').classList.remove('on'); cancelAnimationFrame(raf); Snd.stop(); paint(scoreAt(1),1); showFinish(); }
+function skip(){ if(!running) return; running=false; document.body.classList.remove('final'); $('#recap').classList.remove('on'); cancelAnimationFrame(raf); Snd.stop(); paint(scoreAt(1),1); showFinish(); }
 
 /* =====================================================
    FINISH + CONFETTI
@@ -489,6 +516,7 @@ function showFinish(){
     r.innerHTML='<div class="n">'+(i+1)+'</div><div class="nm">'+h.name+'</div><div class="gap">'+gap+'</div><div class="p">'+fmt(h.points)+'</div>';
     r.insertBefore(badge(h),r.querySelector('.nm')); st.appendChild(r);
   });
+  buildWinSides(w);
   Snd.fanfare(); setTimeout(()=>{ if($('#finish').classList.contains('active')) Snd.startWin(); },900);
   startConfetti();
 }

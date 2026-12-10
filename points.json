@@ -7,16 +7,5 @@
     "gazelles": 5018,
     "falcons": 5592,
     "scorpions": 5303
-  },
-  "prev": {
-    "label": "19 Nov 2026",
-    "title": "Where we left off",
-    "gainLabel": "since 19 Nov",
-    "points": {
-      "wolves": 3576,
-      "gazelles": 3464,
-      "falcons": 3879,
-      "scorpions": 3669
-    }
   }
 }
